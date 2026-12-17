@@ -79,5 +79,10 @@ dorthin schicken können, statt sie nur in die Zwischenablage zu kopieren.
 Bekannte Grenze: Getrennte Zutatennamen (Zwiebel/Zwiebeln, Frühlingszwiebel/Frühlingszwiebeln)
 bleiben getrennte Einträge, solange `synonyme.json` sie nicht verbindet (Datenpflege, #021).
 
-**Offen:** Häkchen (Punkt 2), Knopf und Webhook (Punkt 4, Anbindung). Die HA-Seite wartet auf die
-Testtage mit `todo.einkaufsliste`.
+**Erledigt: Häkchen (Punkt 2).** Jede Zutat im Dialog hat ein Häkchen, beim Öffnen alle an.
+Abgewählte Zutaten erscheinen durchgestrichen und fehlen im kopierten Text; „Kopieren (n von m)“
+zeigt die Auswahl, ohne Auswahl ist der Knopf gesperrt. Die Auswahl gilt nur für das eine Öffnen
+und wird nicht gespeichert. Ein dauerhaftes „haben wir immer“ (Salz, Öl) wäre ein eigener Schritt.
+
+**Offen:** Knopf und Webhook (Punkt 4, Anbindung); der Knopf sendet dann dieselbe Auswahl. Die
+HA-Seite wartet auf die Testtage mit `todo.einkaufsliste`.
