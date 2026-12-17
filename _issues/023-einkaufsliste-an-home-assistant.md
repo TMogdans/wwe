@@ -84,5 +84,21 @@ Abgewählte Zutaten erscheinen durchgestrichen und fehlen im kopierten Text; „
 zeigt die Auswahl, ohne Auswahl ist der Knopf gesperrt. Die Auswahl gilt nur für das eine Öffnen
 und wird nicht gespeichert. Ein dauerhaftes „haben wir immer“ (Salz, Öl) wäre ein eigener Schritt.
 
-**Offen:** Knopf und Webhook (Punkt 4, Anbindung); der Knopf sendet dann dieselbe Auswahl. Die
-HA-Seite wartet auf die Testtage mit `todo.einkaufsliste`.
+**Offen:** Knopf und Webhook (Punkt 4, Anbindung); der Knopf sendet dann dieselbe Auswahl.
+
+### Voraussetzung geprüft (2026-12-17 abends)
+
+Die Beschreibung oben setzt voraus, dass die Liste in Home Assistant liegt. Das stimmt im Alltag
+noch nicht: `todo.einkaufsliste` ist leer und ungenutzt. Per Sprache landet weiterhin alles über
+den bisherigen Sprachassistenten in der alten Notiz-Liste; von dort müsste man von Hand kopieren,
+und das unterbleibt. Die geplanten Testtage mit der HA-Liste haben deshalb nicht stattgefunden.
+
+**Entschieden:** Die HA-Liste wird die eine Einkaufsliste; der Sprachweg läuft künftig über den
+eigenen Lautsprecher. Verworfen: die alte Liste behalten und nur kopieren (bindet nichts an), und
+ein inoffizieller Abgleich zwischen alter Liste und HA (hängt an einer Schnittstelle, die der
+Anbieter nicht zusagt).
+
+**Punkt 4 wartet damit auf die HA-Seite, nicht auf Code hier:** erst wenn die Liste per Sprache
+gefüllt und am Telefon bequem geöffnet wird, hat der Knopf ein Ziel, das jemand liest. Reihenfolge:
+Lautsprecher im Alltag, Liste am Telefon erreichbar, alte Liste einmalig übertragen, dann Knopf und
+Webhook.
