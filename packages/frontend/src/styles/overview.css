@@ -177,6 +177,10 @@
 	font-weight: 700;
 }
 
+.shopping-list-item-total {
+	font-weight: 400;
+}
+
 .shopping-list-entry {
 	font-size: 0.875rem;
 	color: #78716c;

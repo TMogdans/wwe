@@ -59,3 +59,25 @@ dorthin schicken können, statt sie nur in die Zwischenablage zu kopieren.
   ein Test muss rot werden.
 - Senden: Backend-Route mit gemocktem Webhook; ohne Umgebungsvariable kein Knopf und 404/503 auf der
   Route.
+
+## Stand (2026-12-17)
+
+**Erledigt: Mengen zusammenzählen (Punkt 1) und Form der Einträge (Punkt 3).**
+`sumAmounts` (`packages/backend/src/utils/sum-amounts.ts`) liefert pro Zutat `total`, etwa
+„1300 g“ oder „100 g + 2 EL“. Der Dialog zeigt die Summe; „Kopieren“ gibt Zeilen der Form
+„Mehl, 1300 g“ aus, ohne Rezeptnamen.
+
+Über den Issue-Text hinaus entschieden:
+- g/kg und ml/dl/l werden in die größte vorkommende Einheit umgerechnet (800 g + 500 g = 1300 g,
+  1 kg + 300 g = 1,3 kg).
+- Gleiche Einheit in anderer Schreibweise wird addiert: Zehe/Zehen, Dose/Dosen, Scheibe(n),
+  Prise/Priese, EL/Esslöffel, TL/Teelöffel, Liter/L/l; bloße Zahl und „Stück“ ebenso.
+- An die Zahl geklebte Einheiten („100g“) werden gelesen; Spannen („1-2“) nicht addiert.
+- Kommt zu einer summierten Menge ein Eintrag ohne Menge, steht „+ etwas“ dahinter, damit die
+  Summe nicht zu knapp wirkt.
+
+Bekannte Grenze: Getrennte Zutatennamen (Zwiebel/Zwiebeln, Frühlingszwiebel/Frühlingszwiebeln)
+bleiben getrennte Einträge, solange `synonyme.json` sie nicht verbindet (Datenpflege, #021).
+
+**Offen:** Häkchen (Punkt 2), Knopf und Webhook (Punkt 4, Anbindung). Die HA-Seite wartet auf die
+Testtage mit `todo.einkaufsliste`.

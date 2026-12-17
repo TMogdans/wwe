@@ -43,6 +43,29 @@ describe("shopping list routes", () => {
 		expect(hackfleisch.entries).toHaveLength(2);
 	});
 
+	it("POST / sums amounts across recipes and servings (issue 023)", async () => {
+		await writeFile(
+			path.join(tempDir, "Brot.cook"),
+			">> servings: 1\n\n@Mehl{800%g} kneten. @Salz{} dazu.",
+		);
+		await writeFile(
+			path.join(tempDir, "Pizza.cook"),
+			">> servings: 2\n\n@Mehl{250%g} kneten. @Salz{1%TL} dazu.",
+		);
+		const res = await request(app)
+			.post("/api/einkaufsliste")
+			.send({
+				slugs: ["Brot", { slug: "Pizza", servings: 4 }, "Chili", "Gyoza"],
+			});
+		const byName = (name: string) =>
+			res.body.find((i: { name: string }) => i.name === name);
+		expect(byName("Mehl").total).toBe("1300 g");
+		expect(byName("Salz").total).toBe("2 TL + etwas");
+		expect(byName("Knoblauch").total).toBe("4 Zehen");
+		expect(byName("Hackfleisch").total).toBe("700 g");
+		expect(byName("Mehl").entries).toHaveLength(2);
+	});
+
 	it("POST / returns 400 for empty slugs", async () => {
 		const res = await request(app)
 			.post("/api/einkaufsliste")
