@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { CooklangIngredient } from "../parser/types.js";
 import type { SynonymMap } from "../schemas/shopping-list.js";
+import { parseAmount } from "../utils/parse-amount.js";
 import { type NutrientValue, getFood, getNutrients } from "./bls.js";
 
 export interface IngredientMapping {
@@ -69,28 +70,6 @@ export function convertToGrams(
 
 	// Unknown unit and no mapping
 	return null;
-}
-
-function parseAmount(amount: string): number | null {
-	const trimmed = amount.trim();
-	if (!trimmed) return null;
-
-	// Handle fractions like "1/2"
-	const fractionMatch = trimmed.match(/^(\d+)\/(\d+)$/);
-	if (fractionMatch) {
-		return Number(fractionMatch[1]) / Number(fractionMatch[2]);
-	}
-
-	// Handle mixed numbers like "1 1/2"
-	const mixedMatch = trimmed.match(/^(\d+)\s+(\d+)\/(\d+)$/);
-	if (mixedMatch) {
-		return (
-			Number(mixedMatch[1]) + Number(mixedMatch[2]) / Number(mixedMatch[3])
-		);
-	}
-
-	const num = Number(trimmed.replace(",", "."));
-	return Number.isNaN(num) ? null : num;
 }
 
 export function calculateRecipeNutrition(

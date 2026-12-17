@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { CooklangIngredient } from "../parser/types.js";
+import { sumAmounts } from "../utils/sum-amounts.js";
 
 export interface RecipeIngredients {
 	recipeName: string;
@@ -15,6 +16,8 @@ export interface AggregatedEntry {
 
 export interface AggregatedIngredient {
 	name: string;
+	/** Summed amount across all entries, e.g. "1300 g" or "100 g + 2 EL"; "" without amount. */
+	total: string;
 	entries: AggregatedEntry[];
 }
 
@@ -56,6 +59,7 @@ export function aggregateIngredients(
 			} else {
 				grouped.set(key, {
 					name: canonicalName,
+					total: "",
 					entries: [
 						{
 							amount: ingredient.amount,
@@ -67,6 +71,10 @@ export function aggregateIngredients(
 				});
 			}
 		}
+	}
+
+	for (const item of grouped.values()) {
+		item.total = sumAmounts(item.entries);
 	}
 
 	return [...grouped.values()].sort((a, b) =>

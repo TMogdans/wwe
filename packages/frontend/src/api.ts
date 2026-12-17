@@ -34,6 +34,8 @@ export interface RecipeDetail {
 
 export interface AggregatedIngredient {
 	name: string;
+	/** Summed amount, e.g. "1300 g" or "100 g + 2 EL"; "" without amount. */
+	total: string;
 	entries: Array<{
 		amount: string;
 		unit: string;

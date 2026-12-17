@@ -1,24 +1,12 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useState } from "react";
 import type { AggregatedIngredient } from "../api.js";
+import { formatShoppingList } from "../utils/shopping-list-text.js";
 
 interface ShoppingListDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	items: AggregatedIngredient[];
-}
-
-function formatAsPlainText(items: AggregatedIngredient[]): string {
-	const lines: string[] = [];
-	for (const item of items) {
-		for (const entry of item.entries) {
-			const prep = entry.preparation ? `, ${entry.preparation}` : "";
-			lines.push(
-				`${entry.amount} ${entry.unit} ${item.name}${prep} (${entry.recipeName})`,
-			);
-		}
-	}
-	return lines.join("\n");
 }
 
 function copyToClipboard(text: string): boolean {
@@ -45,7 +33,7 @@ export function ShoppingListDialog({
 	const [copied, setCopied] = useState(false);
 
 	function handleCopy() {
-		const text = formatAsPlainText(items);
+		const text = formatShoppingList(items);
 		if (copyToClipboard(text)) {
 			setCopied(true);
 			setTimeout(() => setCopied(false), 2000);
@@ -62,6 +50,12 @@ export function ShoppingListDialog({
 						{items.map((item) => (
 							<li key={item.name} className="shopping-list-item">
 								<span className="shopping-list-item-name">{item.name}</span>
+								{item.total && (
+									<span className="shopping-list-item-total">
+										{" "}
+										{item.total}
+									</span>
+								)}
 								{item.entries.map((entry) => (
 									<div
 										key={`${entry.recipeName}-${entry.amount}-${entry.unit}`}
