@@ -19,3 +19,11 @@ Daraus folgt eine Inkonsistenz zwischen zwei Endpunkten derselben Route: Der Vor
 Der Fix ist klein: `synonymMap` als Parameter in `calculateRecipeNutrition` aufnehmen und durchreichen. Er ändert aber Nährwertergebnisse bestehender Rezepte, deshalb gehört ein Test dazu, der genau diesen Weg absichert — ein Rezept mit einem Synonym-Namen muss denselben BLS-Code treffen wie eines mit dem kanonischen Namen.
 
 Messbar heute: über die ganze Sammlung löst der Synonym-Pfad genau eine Zutat zusätzlich auf (204 ungemappte Namen ohne, 203 mit Synonymen). Der Nutzen wächst mit Issue #021, weil Wortformen wie `Zwiebel` vs. `Zwiebeln` dann über Synonyme statt über Doppeleinträge im Mapping gelöst werden können.
+
+## Erledigt (2026-12-17)
+
+`calculateRecipeNutrition` bekommt die Synonyme als Parameter, die Route reicht sie durch. Die
+Route liest `synonyme.json` außerdem bei jeder Anfrage neu ein (mit Schemaprüfung, wie die
+Einkaufsliste); vorher hing ein Cache auf Modulebene, der Änderungen erst nach einem Neustart sah.
+Drei Routentests, gegen vier Mutationen geprüft. Gegen die echte Sammlung: 42 Rezepte, eine Zutat
+neu aufgelöst (Schlagsahne in Waffeln), keine fällt mehr durch Berechnung und Vorschläge zugleich.
