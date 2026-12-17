@@ -54,8 +54,13 @@ Offen:
 - **Ohne BLS-Datensatz:** Gewürze (Oregano, Kreuzkümmel, Paprikapulver …), Sake, Mirin,
   Worcestersauce, Dashi, Kombu, Katsuobushi, Lychees, Xylit, HOLY-Pulver.
 - **Unbestimmte Einheiten:** Becher, Glas, Schuss, Spritzer, Handvoll ohne `gramsPer`, Spannen.
-- **Kennzahl:** `coverage` zählt Zutaten ohne Menge (82 Nennungen, meist Salz/Pfeffer) als
-  Fehlschlag. Eigene Entscheidung, nicht Teil dieses Issues.
-- **Rezeptdaten:** Zwölf Rezepte ohne `servings` werden als 1 Portion gerechnet (Zwiebelkuchen,
-  Grillsauce …). Im Pizzateig steht `Salz{5%g}` ohne `@`. Marinaden (Sauerbraten: 500 ml
-  Rotweinessig) zählen voll mit.
+- **Marinaden** zählen voll mit (Sauerbraten: 500 ml Rotweinessig).
+- **Freitext ohne Cooklang-Auszeichnung:** Currysauce und HOLY Eiscreme haben keine `@`-Zutaten.
+
+Seit dem Stand erledigt (2026-12-17):
+- **Kennzahl:** Zutaten ohne Menge („Salz nach Geschmack“) zählen nicht mehr gegen `coverage`
+  und erscheinen nicht unter „Nicht erfasste Zutaten“. Mittlere Abdeckung über 50 Rezepte
+  60 % → 74 %, Rezepte mit 100 %: 7 → 13.
+- **Rezeptdaten:** `servings` in den Rezepten ohne Angabe nachgetragen, `Salz{5%g}` im Pizzateig
+  mit `@`.
+- **Vorschläge** für ungemappte Zutaten sortieren nach BLS-Codegruppe und Wortabgleich (#020).
