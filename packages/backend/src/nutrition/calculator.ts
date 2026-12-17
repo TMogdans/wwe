@@ -174,8 +174,10 @@ export function calculateRecipeNutrition(
 		v.value = Math.round(v.value * 10) / 10;
 	}
 
-	const coverage =
-		ingredients.length > 0 ? matchedCount / ingredients.length : 0;
+	// Ingredients without amount ("Salz nach Geschmack") cannot be calculated
+	// and do not count against the coverage.
+	const withAmount = ingredients.filter((i) => i.amount.trim() !== "").length;
+	const coverage = withAmount > 0 ? matchedCount / withAmount : 0;
 
 	return {
 		servings,

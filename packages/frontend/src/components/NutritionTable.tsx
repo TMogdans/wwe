@@ -5,6 +5,7 @@ import type {
 	NutritionData,
 } from "../api.js";
 import { createMapping, getNutritionSuggestions } from "../api.js";
+import { missingIngredients } from "../utils/nutrition-ingredients.js";
 
 interface NutritionTableProps {
 	data: NutritionData;
@@ -218,9 +219,7 @@ export function NutritionTable({
 }: NutritionTableProps & { slug: string }) {
 	const [refreshKey, setRefreshKey] = useState(0);
 	const coveragePercent = Math.round(data.coverage * 100);
-	const unmatchedIngredients = data.ingredients
-		.filter((ing) => !ing.matched)
-		.map((ing) => ing.name);
+	const unmatchedIngredients = missingIngredients(data.ingredients);
 
 	return (
 		<div className="nutrition" key={refreshKey}>
@@ -254,15 +253,13 @@ export function NutritionTable({
 				</tbody>
 			</table>
 
-			{data.ingredients.some((ing) => !ing.matched) && (
+			{unmatchedIngredients.length > 0 && (
 				<details className="nutrition-unmapped">
 					<summary>Nicht erfasste Zutaten</summary>
 					<ul>
-						{data.ingredients
-							.filter((ing) => !ing.matched)
-							.map((ing) => (
-								<li key={ing.name}>{ing.name}</li>
-							))}
+						{unmatchedIngredients.map((name) => (
+							<li key={name}>{name}</li>
+						))}
 					</ul>
 				</details>
 			)}

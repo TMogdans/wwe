@@ -141,6 +141,37 @@ describe("nutrition routes", () => {
 		expect(res.body.ingredients[0].matched).toBe(false);
 	});
 
+	describe("coverage without amounts", () => {
+		it("leaves ingredients without amount out of the coverage", async () => {
+			await writeFile(
+				path.join(tempDir, "Gewuerzt.cook"),
+				">> servings: 1\n\n@Hackfleisch{500%g} mit @Salz{} und @Oregano{} würzen.",
+			);
+			const res = await request(app).get("/api/naehrwerte/Gewuerzt");
+			expect(res.body.coverage).toBe(1);
+			expect(res.body.ingredients).toHaveLength(3);
+		});
+
+		it("still counts an ingredient with amount that has no mapping", async () => {
+			await writeFile(
+				path.join(tempDir, "Halb.cook"),
+				">> servings: 1\n\n@Hackfleisch{500%g} mit @Geheimzutat{100%g} und @Salz{}.",
+			);
+			const res = await request(app).get("/api/naehrwerte/Halb");
+			expect(res.body.coverage).toBe(0.5);
+		});
+
+		it("reports 0 when no ingredient has an amount", async () => {
+			await writeFile(
+				path.join(tempDir, "Nur Gewuerz.cook"),
+				">> servings: 1\n\n@Salz{} und @Pfeffer{}.",
+			);
+			const res = await request(app).get("/api/naehrwerte/Nur%20Gewuerz");
+			expect(res.status).toBe(200);
+			expect(res.body.coverage).toBe(0);
+		});
+	});
+
 	it("works without mapping file", async () => {
 		const { unlink } = await import("node:fs/promises");
 		await unlink(path.join(tempDir, "naehrwerte-mapping.json"));
