@@ -1,11 +1,121 @@
 {
+	"Ananas, gestückelt": {
+		"code": "F591902"
+	},
+	"Apfel": {
+		"code": "F110100",
+		"gramsPer": {
+			"großer": 200,
+			"Stück": 150
+		}
+	},
+	"Avocado": {
+		"code": "F502100",
+		"gramsPer": {
+			"Stück": 150
+		}
+	},
+	"Backpulver": {
+		"code": "R421100",
+		"gramsPer": {
+			"Pck.": 15
+		}
+	},
+	"Baguettes": {
+		"code": "B781200",
+		"gramsPer": {
+			"Stück": 250
+		}
+	},
+	"Balsamico hell": {
+		"code": "R125000"
+	},
+	"Basilikum": {
+		"code": "G061000"
+	},
+	"Bauernbrot": {
+		"code": "B271000",
+		"gramsPer": {
+			"Scheiben": 50
+		}
+	},
+	"Blumenkohl": {
+		"code": "G311100"
+	},
+	"brauner Zucker": {
+		"code": "S112000"
+	},
+	"Brokkoli": {
+		"code": "G312100"
+	},
+	"Brötchen": {
+		"code": "B511000",
+		"gramsPer": {
+			"Stück": 60
+		}
+	},
+	"Brühe": {
+		"code": "X416243"
+	},
 	"Brühepulver": {
 		"code": "R811000"
+	},
+	"Butter": {
+		"code": "Q630000"
+	},
+	"Butterschmalz": {
+		"code": "Q683000"
+	},
+	"Champignons": {
+		"code": "K701100",
+		"gramsPer": {
+			"Dose": 230
+		}
+	},
+	"Cheddar (gerieben)": {
+		"code": "M303600"
 	},
 	"Chilischote": {
 		"code": "G553100",
 		"gramsPer": {
 			"Stück": 15
+		}
+	},
+	"Crème fraîche": {
+		"code": "M176800"
+	},
+	"Dunkle Soja Sauce": {
+		"code": "R143000"
+	},
+	"Eier": {
+		"code": "E111100",
+		"gramsPer": {
+			"Stück": 60
+		}
+	},
+	"Eigelb": {
+		"code": "E112100",
+		"gramsPer": {
+			"Stück": 18
+		}
+	},
+	"Erbsen": {
+		"code": "G760200"
+	},
+	"Essig": {
+		"code": "R121000"
+	},
+	"Fleischbrühe": {
+		"code": "Y183013"
+	},
+	"Frischkäse": {
+		"code": "M710800"
+	},
+	"Frühlingszwiebeln": {
+		"code": "G482100",
+		"gramsPer": {
+			"Stück": 15,
+			"Bund": 100
 		}
 	},
 	"Gemüsebrühe": {
@@ -18,8 +128,41 @@
 	"Gnocchi": {
 		"code": "K270000"
 	},
+	"Gouda": {
+		"code": "M402600"
+	},
+	"Grüne Bohnen": {
+		"code": "G710200"
+	},
 	"Hackfleisch": {
 		"code": "U010100"
+	},
+	"Hefe": {
+		"code": "R459000",
+		"gramsPer": {
+			"Würfel": 42
+		}
+	},
+	"Helle Sojasoße": {
+		"code": "R143000"
+	},
+	"Hähnchenbrustfilet": {
+		"code": "V416100",
+		"gramsPer": {
+			"Stück": 150
+		}
+	},
+	"Hühnerbrühe": {
+		"code": "X411243"
+	},
+	"Ingwer": {
+		"code": "R211200"
+	},
+	"japanischer Kurzkornreis": {
+		"code": "C352000"
+	},
+	"Joghurt": {
+		"code": "M141300"
 	},
 	"Kaffee": {
 		"code": "N410100",
@@ -34,17 +177,58 @@
 			"TL": 3
 		}
 	},
+	"Kapern": {
+		"code": "G012902"
+	},
+	"Kartoffeln": {
+		"code": "K110100",
+		"gramsPer": {
+			"Stück": 100,
+			"große": 200
+		}
+	},
+	"Kartoffelstärke": {
+		"code": "K230000"
+	},
 	"Kidneybohnen": {
 		"code": "H742902",
 		"gramsPer": {
 			"Dose": 255
 		}
 	},
+	"Kirschtomaten": {
+		"code": "G561100"
+	},
 	"Knoblauch": {
 		"code": "G490100",
 		"gramsPer": {
 			"Zehen": 3,
-			"Zehe": 3
+			"Zehe": 3,
+			"Stück": 3
+		}
+	},
+	"Knollensellerie": {
+		"code": "G660100",
+		"gramsPer": {
+			"Stück": 500
+		}
+	},
+	"Kohlrabi": {
+		"code": "G331100"
+	},
+	"Kokosmilch": {
+		"code": "H154000"
+	},
+	"Lauch": {
+		"code": "G470100",
+		"gramsPer": {
+			"Stange": 200
+		}
+	},
+	"Limetten": {
+		"code": "F602100",
+		"gramsPer": {
+			"Stück": 60
 		}
 	},
 	"Mais": {
@@ -53,6 +237,15 @@
 			"Dose": 285
 		}
 	},
+	"Matjesfilets": {
+		"code": "T103100"
+	},
+	"Mayonnaise": {
+		"code": "Q991000"
+	},
+	"Meerrettich": {
+		"code": "G630100"
+	},
 	"Mehl": {
 		"code": "C214100",
 		"gramsPer": {
@@ -60,17 +253,36 @@
 			"TL": 3
 		}
 	},
+	"Milch": {
+		"code": "M111300"
+	},
+	"Mozzarella": {
+		"code": "M032100",
+		"gramsPer": {
+			"Stück": 125
+		}
+	},
 	"Möhre": {
 		"code": "G620100",
 		"gramsPer": {
-			"Stück": 100
+			"Stück": 100,
+			"große": 150
 		}
+	},
+	"Nudeln": {
+		"code": "E401000"
 	},
 	"Olivenöl": {
 		"code": "Q120000",
 		"gramsPer": {
 			"EL": 10,
 			"TL": 5
+		}
+	},
+	"Paprika": {
+		"code": "G543100",
+		"gramsPer": {
+			"Stück": 150
 		}
 	},
 	"Paprika, rot": {
@@ -89,26 +301,130 @@
 			"Bund": 25
 		}
 	},
+	"Petersilienwurzel": {
+		"code": "G670100",
+		"gramsPer": {
+			"Stück": 100
+		}
+	},
 	"Pfeffer": {
 		"code": "R258100"
+	},
+	"Puderzucker": {
+		"code": "S111100"
+	},
+	"Putenfleisch": {
+		"code": "V481000"
+	},
+	"Quark": {
+		"code": "M713300"
+	},
+	"Rapsöl": {
+		"code": "Q180000",
+		"gramsPer": {
+			"EL": 10,
+			"TL": 5
+		}
+	},
+	"Reisessig": {
+		"code": "R121000"
+	},
+	"Rinderbraten": {
+		"code": "U284100"
+	},
+	"Rinderbrühewürfel": {
+		"code": "R811000",
+		"gramsPer": {
+			"Stück": 10
+		}
+	},
+	"Rindfleisch": {
+		"code": "U281100"
 	},
 	"Rotwein": {
 		"code": "P2A3000"
 	},
+	"Rotweinessig": {
+		"code": "R121000"
+	},
 	"Sahne": {
 		"code": "M173800"
+	},
+	"Salatgurke": {
+		"code": "G520100",
+		"gramsPer": {
+			"Stück": 400
+		}
 	},
 	"Salz": {
 		"code": "R111000"
 	},
+	"Sardellenfilet": {
+		"code": "T104400",
+		"gramsPer": {
+			"Stück": 4
+		}
+	},
+	"Sauerkirschen": {
+		"code": "F212100"
+	},
+	"saure Sahne": {
+		"code": "M172500"
+	},
+	"Schalotte": {
+		"code": "G485100",
+		"gramsPer": {
+			"Stück": 25
+		}
+	},
+	"Schinkenwürfel": {
+		"code": "W410400"
+	},
 	"Schmand": {
 		"code": "M172700"
+	},
+	"Schmelzkäse": {
+		"code": "M810600"
+	},
+	"Schweinegulasch": {
+		"code": "U554100"
+	},
+	"Senf": {
+		"code": "R132000"
+	},
+	"Senf süßer": {
+		"code": "R135000"
+	},
+	"Sesamöl": {
+		"code": "Q230000",
+		"gramsPer": {
+			"EL": 10,
+			"TL": 5
+		}
+	},
+	"Skyr": {
+		"code": "M710100"
+	},
+	"Sojasauce": {
+		"code": "R143000"
+	},
+	"Speckwürfel": {
+		"code": "W411300"
+	},
+	"Spinat": {
+		"code": "G211100",
+		"gramsPer": {
+			"Handvoll": 25
+		}
 	},
 	"Tomaten": {
 		"code": "G561100",
 		"gramsPer": {
 			"Stück": 120
 		}
+	},
+	"Tomaten passiert": {
+		"code": "R161200"
 	},
 	"Tomaten, stückig": {
 		"code": "G560900",
@@ -124,6 +440,36 @@
 			"TL": 5
 		}
 	},
+	"Vanillezucker": {
+		"code": "S114000",
+		"gramsPer": {
+			"Tüte": 8
+		}
+	},
+	"Wasser": {
+		"code": "N110000"
+	},
+	"Weißwein": {
+		"code": "P210000"
+	},
+	"Weißweinessig": {
+		"code": "R121000"
+	},
+	"Wirsing": {
+		"code": "G343100",
+		"gramsPer": {
+			"Stück": 1000
+		}
+	},
+	"Würstchen": {
+		"code": "W211200",
+		"gramsPer": {
+			"Stück": 50
+		}
+	},
+	"Zitronensaft": {
+		"code": "F601600"
+	},
 	"Zucker": {
 		"code": "S111000",
 		"gramsPer": {
@@ -134,7 +480,9 @@
 	"Zwiebeln": {
 		"code": "G480100",
 		"gramsPer": {
-			"Stück": 150
+			"Stück": 150,
+			"große": 200,
+			"kleine": 80
 		}
 	},
 	"Öl": {

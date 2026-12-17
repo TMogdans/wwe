@@ -36,3 +36,26 @@ Fallstricke aus dem Gnocchi-Mapping, die beim Ausbau wieder auftreten:
 - **Einheiten.** Unbekannte Einheiten führen zu `grams = null` und damit zum Fehlschlag, auch wenn der Code stimmt. `Handvoll` musste für Petersilie über `gramsPer` ergänzt werden.
 
 Nebenbefund an der Kennzahl selbst: `coverage` ist `matchedCount / ingredients.length`, und `matched` setzt eine Mengenangabe voraus. Zutaten wie `@Salz` ohne Menge sind gemappt, zählen aber als Fehlschlag. Die Coverage ist dadurch systematisch pessimistisch.
+
+## Stand (2026-12-17)
+
+Gemessen an den 50 Rezepten vom Raspi (541 Zutatennennungen): **berechnet 25 % → 58 %**
+(vorher 23 %; die Einheiten allein brachten 2 Punkte). Zuordnungen 27 → 111, Synonymgruppen 3 → 48.
+
+- **Einheiten** (Code): „Liter“, „dl“, „Esslöffel“, „Teelöffel“, Zehe/Zehen, bloße Stückzahl
+  (nutzt das `Stück`-Gewicht der Zutat, ohne eines bleibt sie offen) und „500g“.
+- **Wortformen** über `synonyme.json` (Zwiebel/Zwiebeln, Karotte/Möhre, Ei/Eier, TK-Varianten,
+  Nudelsorten …). Wirkt zugleich in der Einkaufsliste.
+- **Codes** einzeln gegen die BLS geprüft (Name, kcal, Salz); Flüssigkeiten auf zubereitete
+  Produkte (Brühe, nicht Pulver). `Stück`-Gewichte sind Haushaltsschätzungen.
+- Plausibilität pro Rezept über die Route: keine Ausreißer, die auf falsche Codes zeigen.
+
+Offen:
+- **Ohne BLS-Datensatz:** Gewürze (Oregano, Kreuzkümmel, Paprikapulver …), Sake, Mirin,
+  Worcestersauce, Dashi, Kombu, Katsuobushi, Lychees, Xylit, HOLY-Pulver.
+- **Unbestimmte Einheiten:** Becher, Glas, Schuss, Spritzer, Handvoll ohne `gramsPer`, Spannen.
+- **Kennzahl:** `coverage` zählt Zutaten ohne Menge (82 Nennungen, meist Salz/Pfeffer) als
+  Fehlschlag. Eigene Entscheidung, nicht Teil dieses Issues.
+- **Rezeptdaten:** Zwölf Rezepte ohne `servings` werden als 1 Portion gerechnet (Zwiebelkuchen,
+  Grillsauce …). Im Pizzateig steht `Salz{5%g}` ohne `@`. Marinaden (Sauerbraten: 500 ml
+  Rotweinessig) zählen voll mit.
