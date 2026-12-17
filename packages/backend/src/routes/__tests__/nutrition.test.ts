@@ -150,6 +150,71 @@ describe("nutrition routes", () => {
 		expect(res.body.coverage).toBe(0);
 	});
 
+	describe("synonyms (issue 022)", () => {
+		const energyOf = (body: { total: { code: string; value: number }[] }) =>
+			body.total.find((n) => n.code === "ENERCC")?.value;
+
+		beforeEach(async () => {
+			await writeFile(
+				path.join(tempDir, "synonyme.json"),
+				JSON.stringify([["Zwiebeln", "Zwiebel"]]),
+			);
+			await writeFile(
+				path.join(tempDir, "Synonym Rezept.cook"),
+				">> servings: 2\n\n@Hackfleisch{500%g} anbraten. @Zwiebel{2%Stück} hacken.",
+			);
+		});
+
+		it("resolves an ingredient through its synonym like the canonical name", async () => {
+			const canonical = await request(app).get("/api/naehrwerte/Test%20Rezept");
+			const synonym = await request(app).get(
+				"/api/naehrwerte/Synonym%20Rezept",
+			);
+
+			expect(synonym.status).toBe(200);
+			expect(synonym.body.coverage).toBe(1);
+			const zwiebel = synonym.body.ingredients.find(
+				(i: { name: string }) => i.name === "Zwiebel",
+			);
+			expect(zwiebel).toMatchObject({
+				matched: true,
+				blsCode: "G480100",
+				grams: 300,
+			});
+			expect(energyOf(synonym.body)).toBeCloseTo(1204, 0);
+			expect(energyOf(synonym.body)).toBe(energyOf(canonical.body));
+		});
+
+		it("lets no ingredient fall through both calculation and suggestions", async () => {
+			const calc = await request(app).get("/api/naehrwerte/Synonym%20Rezept");
+			const sugg = await request(app).get(
+				"/api/naehrwerte/Synonym%20Rezept/suggestions",
+			);
+
+			const suggested = new Set(
+				sugg.body.map((s: { ingredient: string }) => s.ingredient),
+			);
+			for (const ing of calc.body.ingredients) {
+				expect(
+					ing.matched || suggested.has(ing.name),
+					`${ing.name} is neither matched nor suggested`,
+				).toBe(true);
+			}
+			// Resolved through its synonym, so it needs no suggestion.
+			expect(suggested.has("Zwiebel")).toBe(false);
+		});
+
+		it("picks up an edited synonyme.json without a restart", async () => {
+			const before = await request(app).get("/api/naehrwerte/Synonym%20Rezept");
+			expect(before.body.coverage).toBe(1);
+
+			await writeFile(path.join(tempDir, "synonyme.json"), JSON.stringify([]));
+
+			const after = await request(app).get("/api/naehrwerte/Synonym%20Rezept");
+			expect(after.body.coverage).toBe(0.5);
+		});
+	});
+
 	describe("GET /:slug/suggestions", () => {
 		it("returns suggestions for unmapped ingredients", async () => {
 			const res = await request(app).get(

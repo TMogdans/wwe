@@ -12,27 +12,26 @@ import { parseRecipe } from "../parser/index.js";
 import type { CooklangIngredient } from "../parser/types.js";
 import { createMappingSchema } from "../schemas/nutrition.js";
 import type { SuggestionResponse } from "../schemas/nutrition.js";
-import { type SynonymMap, buildSynonymMap } from "../schemas/shopping-list.js";
+import {
+	type SynonymMap,
+	buildSynonymMap,
+	synonymsSchema,
+} from "../schemas/shopping-list.js";
 
 const BLS_DB_FILE = "bls.sqlite";
 const MAPPING_FILE = "naehrwerte-mapping.json";
 const CONFIG_FILE = "naehrwerte.json";
 const SYNONYMS_FILE = "synonyme.json";
 
-// Cache synonyms at module level
-let synonymMap: SynonymMap | undefined;
-
+// Read on every request, like the shopping list does, so an edited
+// synonyme.json takes effect without a restart.
 async function loadSynonyms(
 	recipesDir: string,
 ): Promise<SynonymMap | undefined> {
-	if (synonymMap) return synonymMap;
-
 	try {
-		const synonymsPath = path.join(recipesDir, SYNONYMS_FILE);
-		const content = await readFile(synonymsPath, "utf-8");
-		const groups = JSON.parse(content) as string[][];
-		synonymMap = buildSynonymMap(groups);
-		return synonymMap;
+		const raw = await readFile(path.join(recipesDir, SYNONYMS_FILE), "utf-8");
+		const parsed = synonymsSchema.safeParse(JSON.parse(raw));
+		return parsed.success ? buildSynonymMap(parsed.data) : undefined;
 	} catch {
 		return undefined;
 	}
@@ -173,6 +172,7 @@ export function createNutritionRouter(recipesDir: string): Router {
 		const ingredients = await collectIngredients(recipesDir, slug, visited);
 
 		// Calculate nutrition
+		const synonyms = await loadSynonyms(recipesDir);
 		const db = openDatabase(dbPath);
 		const result = calculateRecipeNutrition(
 			ingredients,
@@ -180,6 +180,7 @@ export function createNutritionRouter(recipesDir: string): Router {
 			db,
 			config,
 			servings,
+			synonyms,
 		);
 
 		res.json(result);

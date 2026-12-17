@@ -99,6 +99,7 @@ export function calculateRecipeNutrition(
 	db: DatabaseSync,
 	config: NutrientConfig,
 	servings: number,
+	synonymMap?: SynonymMap,
 ): NutritionResult {
 	const nutrientCodes = config.nutrients;
 	const totals = new Map<string, NutrientValue>();
@@ -106,7 +107,7 @@ export function calculateRecipeNutrition(
 	let matchedCount = 0;
 
 	for (const ingredient of ingredients) {
-		const ingredientMapping = findMapping(ingredient.name, mapping, undefined);
+		const ingredientMapping = findMapping(ingredient.name, mapping, synonymMap);
 		const grams = ingredientMapping
 			? convertToGrams(ingredient.amount, ingredient.unit, ingredientMapping)
 			: null;
