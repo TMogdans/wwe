@@ -1,3 +1,8 @@
+import {
+	isMetadataOpenByDefault,
+	summarizeMetadata,
+} from "../utils/metadata-summary.js";
+
 export interface RecipeMetadata {
 	timeRequired: string;
 	course: string;
@@ -42,7 +47,10 @@ export function MetadataForm({
 	}
 
 	return (
-		<div className="metadata-form">
+		<details className="metadata-form" open={isMetadataOpenByDefault(isNew)}>
+			<summary className="metadata-form__summary">
+				{summarizeMetadata(metadata)}
+			</summary>
 			{isNew && (
 				<label className="metadata-form__field">
 					<span className="metadata-form__label">Rezeptname</span>
@@ -246,6 +254,6 @@ export function MetadataForm({
 					/>
 				</label>
 			</div>
-		</div>
+		</details>
 	);
 }
