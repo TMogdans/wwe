@@ -78,3 +78,38 @@ function calculatePenalties(foodName: string, blsCode: string, query: string) {
 - Unit Tests: Code-Penalties für verschiedene Kategorien
 - Integration: "Milch" sollte M111300 (Vollmilch) vor S530000 (Schokolade) vorschlagen
 - Edge Cases: Kokosmilch-Suche sollte H154000 erlauben
+
+## Erledigt (2026-12-17)
+
+Gemessen statt geschätzt: Für jede der 111 von Hand geprüften Zuordnungen in
+`rezepte/naehrwerte-mapping.json` und 66 Schreibweisen aus `synonyme.json` wurde geprüft, an
+welcher Stelle der Vorschlagsliste der gewählte Code steht.
+
+| | Platz 1 vorher → nachher | Top 5 vorher → nachher |
+|---|---|---|
+| Zuordnungsnamen (111) | 39 → 51 | 54 → 70 |
+| Synonym-Schreibweisen (66) | 10 → 14 | 15 → 21 |
+
+33 Fälle besser, 4 leicht schlechter (Brötchen, Brühe, Essig, Würstchen; alle noch unter den
+ersten fünf).
+
+Umgesetzt in `packages/backend/src/nutrition/bls.ts`:
+- **Code-Gruppen** (`codePenalty`): Gerichte (X, Y) und Kuchen (D) ×2, alkoholische Getränke (P)
+  ×1,5, Süßwaren gezielt (S3–S6, Milch-/Malz-/Fruchtzucker S116–S118) ×2. Weißer Zucker und
+  Kakao bleiben ungestraft. Zubereitete Varianten (Code endet nicht auf „00“) ×1,2.
+- **Komplexität** zählt Fettangaben („mind. 3,5 % Fett i. Tr.“) und „roh“ nicht mehr als Wörter.
+- **Wortabgleich** (`nameDistance`): einzelne Wörter mit Toleranz (Plural, Schreibweise:
+  Champignons/Champignon, Brokkoli/Broccoli), getrennt geschriebene Komposita („Hähnchen
+  Brustfilet“, „Weizen Mehl“), Bonus für das erste Wort samt „/“-Alternativen („Porree/Lauch“),
+  schwächerer Bonus, wenn das erste Wort nur auf die Suche endet („Schlagsahne“, aber auch
+  „Schnittlauch“).
+
+Bewusst verworfen: Klammertext aus der Wortzählung nehmen (netto null, „Brühe“ fiel heraus).
+
+Bekannte Grenzen:
+- Getunt und gemessen am selben Satz; die Regeln sind deshalb nur strukturell (BLS-Codes,
+  Namenskonvention), keine Einzelfälle.
+- Was nur semantisch zusammengehört (Butter → Süßrahmbutter, Zwiebeln → Speisezwiebel,
+  Rindfleisch → Rind Keule), findet kein Zeichenabgleich; das bleibt Aufgabe von Mapping und
+  Synonymen.
+- Gewürze (Oregano, Kreuzkümmel, Lorbeer) haben keinen BLS-Datensatz und bleiben ohne Vorschlag.
