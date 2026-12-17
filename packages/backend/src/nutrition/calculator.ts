@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { CooklangIngredient } from "../parser/types.js";
 import type { SynonymMap } from "../schemas/shopping-list.js";
-import { parseAmount } from "../utils/parse-amount.js";
+import { parseAmount, splitGluedUnit } from "../utils/parse-amount.js";
 import { type NutrientValue, getFood, getNutrients } from "./bls.js";
 
 export interface IngredientMapping {
@@ -37,33 +37,60 @@ const DEFAULT_UNIT_GRAMS: Record<string, number> = {
 	g: 1,
 	kg: 1000,
 	ml: 1,
+	dl: 100,
 	l: 1000,
 	el: 15,
 	tl: 5,
 	prise: 0.5,
-	priese: 0.5,
 	tasse: 250,
 	dose: 400,
-	dosen: 400,
 };
+
+// Spellings of the same unit, so "Liter", "Esslöffel" or "Zehe" find the entry
+// for "l", "EL" or "Zehen". A bare count ("2 Zwiebeln") counts as Stück.
+const UNIT_ALIASES: Record<string, string> = {
+	"": "stück",
+	liter: "l",
+	esslöffel: "el",
+	teelöffel: "tl",
+	priese: "prise",
+	dosen: "dose",
+	zehen: "zehe",
+	scheiben: "scheibe",
+};
+
+function canonicalUnit(unit: string): string {
+	const lower = unit.trim().toLowerCase();
+	return UNIT_ALIASES[lower] ?? lower;
+}
 
 export function convertToGrams(
 	amount: string,
 	unit: string,
 	ingredientMapping?: IngredientMapping,
 ): number | null {
-	const numericAmount = parseAmount(amount);
+	let numericAmount = parseAmount(amount);
+	let givenUnit = unit;
+	if (numericAmount === null && !unit.trim()) {
+		const glued = splitGluedUnit(amount);
+		if (glued) {
+			numericAmount = parseAmount(glued.amount);
+			givenUnit = glued.unit;
+		}
+	}
 	if (numericAmount === null || numericAmount === 0) return null;
 
-	const unitLower = unit.toLowerCase();
+	const canonical = canonicalUnit(givenUnit);
 
 	// Check ingredient-specific unit conversion first
-	if (ingredientMapping?.gramsPer?.[unit]) {
-		return numericAmount * ingredientMapping.gramsPer[unit];
+	for (const [key, grams] of Object.entries(
+		ingredientMapping?.gramsPer ?? {},
+	)) {
+		if (canonicalUnit(key) === canonical) return numericAmount * grams;
 	}
 
 	// Fall back to default unit conversions
-	const gramsPerUnit = DEFAULT_UNIT_GRAMS[unitLower];
+	const gramsPerUnit = DEFAULT_UNIT_GRAMS[canonical];
 	if (gramsPerUnit !== undefined) {
 		return numericAmount * gramsPerUnit;
 	}
