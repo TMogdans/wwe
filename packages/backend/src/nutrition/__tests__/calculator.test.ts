@@ -72,6 +72,45 @@ describe("convertToGrams", () => {
 	});
 });
 
+describe("convertToGrams unit spellings (issue 021)", () => {
+	it("reads Liter, dl and written-out spoons", () => {
+		expect(convertToGrams("1", "Liter")).toBe(1000);
+		expect(convertToGrams("2", "dl")).toBe(200);
+		expect(convertToGrams("1", "Esslöffel")).toBe(15);
+		expect(convertToGrams("2", "Teelöffel")).toBe(10);
+	});
+
+	it("applies an ingredient's own spoon size to the written-out form", () => {
+		expect(
+			convertToGrams("1", "Esslöffel", { code: "X", gramsPer: { EL: 10 } }),
+		).toBe(10);
+	});
+
+	it("treats a bare count as Stück when the ingredient defines it", () => {
+		const zwiebeln = { code: "G480100", gramsPer: { Stück: 150 } };
+		expect(convertToGrams("2", "", zwiebeln)).toBe(300);
+		expect(convertToGrams("1/2", "", zwiebeln)).toBe(75);
+	});
+
+	it("does not guess a weight for a bare count without Stück", () => {
+		expect(convertToGrams("2", "")).toBeNull();
+		expect(
+			convertToGrams("2", "", { code: "X", gramsPer: { Zehen: 3 } }),
+		).toBeNull();
+	});
+
+	it("matches the ingredient's units across singular, plural and case", () => {
+		const knoblauch = { code: "G490100", gramsPer: { Zehen: 3 } };
+		expect(convertToGrams("1", "Zehe", knoblauch)).toBe(3);
+		expect(convertToGrams("2", "zehen", knoblauch)).toBe(6);
+	});
+
+	it("reads a unit glued to the number", () => {
+		expect(convertToGrams("500g", "")).toBe(500);
+		expect(convertToGrams("140ml", "")).toBe(140);
+	});
+});
+
 describe("findMapping with synonyms", () => {
 	test("finds mapping via synonym", () => {
 		const mapping: MappingConfig = {

@@ -1,4 +1,4 @@
-import { parseAmount } from "./parse-amount.js";
+import { parseAmount, splitGluedUnit } from "./parse-amount.js";
 
 export interface AmountEntry {
 	amount: string;
@@ -49,8 +49,6 @@ type Part =
 	  }
 	| { kind: "text"; text: string };
 
-const GLUED_UNIT = /^(\d+(?:[.,]\d+)?)\s*([A-Za-zÄÖÜäöüß.]+)$/;
-
 function formatNumber(value: number): string {
 	return String(Math.round(value * 100) / 100).replace(".", ",");
 }
@@ -96,10 +94,10 @@ export function sumAmounts(entries: AmountEntry[]): string {
 
 		let value = parseAmount(amountText);
 		if (value === null && !unit) {
-			const glued = amountText.match(GLUED_UNIT);
+			const glued = splitGluedUnit(amountText);
 			if (glued) {
-				value = parseAmount(glued[1]);
-				unit = glued[2];
+				value = parseAmount(glued.amount);
+				unit = glued.unit;
 			}
 		}
 		if (value === null) {

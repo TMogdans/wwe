@@ -20,3 +20,13 @@ export function parseAmount(amount: string): number | null {
 	const num = Number(trimmed.replace(",", "."));
 	return Number.isNaN(num) ? null : num;
 }
+
+const GLUED_UNIT = /^(\d+(?:[.,]\d+)?)\s*([A-Za-zÄÖÜäöüß.]+)$/;
+
+/** Splits "100g" into amount "100" and unit "g"; null if it is not of that form. */
+export function splitGluedUnit(
+	amount: string,
+): { amount: string; unit: string } | null {
+	const match = amount.trim().match(GLUED_UNIT);
+	return match ? { amount: match[1], unit: match[2] } : null;
+}
