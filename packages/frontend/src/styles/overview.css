@@ -241,6 +241,12 @@
 	cursor: not-allowed;
 }
 
+.dialog-error {
+	margin: 0.75rem 0 0;
+	color: #b91c1c;
+	font-size: 0.875rem;
+}
+
 .overview-empty {
 	text-align: center;
 	padding: 3rem 1rem;

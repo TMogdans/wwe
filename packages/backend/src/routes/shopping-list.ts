@@ -9,11 +9,19 @@ import {
 	type SynonymMap,
 	aggregateIngredients,
 	buildSynonymMap,
+	sendShoppingListSchema,
 	synonymsSchema,
 } from "../schemas/shopping-list.js";
 import { scaleAmount } from "../utils/scale-amount.js";
 
 const SYNONYMS_FILE = "synonyme.json";
+const DEFAULT_WEBHOOK_TIMEOUT_MS = 5000;
+
+export interface ShoppingListRouterOptions {
+	/** Full webhook URL of the Home Assistant automation; empty or unset disables sending. */
+	webhookUrl?: string;
+	timeoutMs?: number;
+}
 
 function slugToFilename(slug: string): string {
 	return `${decodeURIComponent(slug)}.cook`;
@@ -88,8 +96,56 @@ async function collectIngredients(
 	return ingredients;
 }
 
-export function createShoppingListRouter(recipesDir: string): Router {
+export function createShoppingListRouter(
+	recipesDir: string,
+	options: ShoppingListRouterOptions = {},
+): Router {
 	const router = Router();
+	const webhookUrl = options.webhookUrl?.trim() ?? "";
+	const timeoutMs = options.timeoutMs ?? DEFAULT_WEBHOOK_TIMEOUT_MS;
+
+	// GET /ziele – which send targets are configured (never exposes the URL)
+	router.get("/ziele", (_req, res) => {
+		res.json({ homeAssistant: webhookUrl !== "" });
+	});
+
+	// POST /senden – forward selected entries to the Home Assistant webhook
+	router.post("/senden", async (req, res) => {
+		const result = sendShoppingListSchema.safeParse(req.body);
+		if (!result.success) {
+			res.status(400).json({ error: result.error.issues });
+			return;
+		}
+		if (webhookUrl === "") {
+			res.status(503).json({ error: "Home Assistant ist nicht konfiguriert" });
+			return;
+		}
+
+		const eintraege = result.data.eintraege.map(({ name, menge }) => {
+			const trimmed = menge?.trim();
+			return trimmed ? { name, menge: trimmed } : { name };
+		});
+
+		try {
+			// Error messages below are fixed strings: the URL must never leak.
+			const response = await fetch(webhookUrl, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ eintraege }),
+				signal: AbortSignal.timeout(timeoutMs),
+			});
+			if (!response.ok) {
+				res
+					.status(502)
+					.json({ error: "Home Assistant hat das Senden abgelehnt" });
+				return;
+			}
+		} catch {
+			res.status(502).json({ error: "Home Assistant ist nicht erreichbar" });
+			return;
+		}
+		res.json({ gesendet: eintraege.length });
+	});
 
 	// POST / – generate aggregated shopping list
 	router.post("/", async (req, res) => {

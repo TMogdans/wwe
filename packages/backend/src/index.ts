@@ -12,7 +12,12 @@ const recipesDir = process.env.RECIPES_DIR ?? "./rezepte";
 app.use(express.json());
 app.use("/api/kategorien", createCategoriesRouter(recipesDir));
 app.use("/api/rezepte", createRecipeRouter(recipesDir));
-app.use("/api/einkaufsliste", createShoppingListRouter(recipesDir));
+app.use(
+	"/api/einkaufsliste",
+	createShoppingListRouter(recipesDir, {
+		webhookUrl: process.env.HA_EINKAUFSLISTE_WEBHOOK,
+	}),
+);
 app.use("/api/naehrwerte", createNutritionRouter(recipesDir));
 
 // Serve frontend in production

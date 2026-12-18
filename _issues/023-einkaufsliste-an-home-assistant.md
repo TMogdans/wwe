@@ -102,3 +102,16 @@ Anbieter nicht zusagt).
 gefüllt und am Telefon bequem geöffnet wird, hat der Knopf ein Ziel, das jemand liest. Reihenfolge:
 Lautsprecher im Alltag, Liste am Telefon erreichbar, alte Liste einmalig übertragen, dann Knopf und
 Webhook.
+
+### App-Seite von Punkt 4 erledigt (2026-12-18)
+
+Backend: `GET /api/einkaufsliste/ziele` meldet, ob `HA_EINKAUFSLISTE_WEBHOOK` gesetzt ist;
+`POST /api/einkaufsliste/senden` validiert (1 bis 200 Einträge, Name und Menge höchstens 200 Zeichen),
+ruft den Webhook mit `{ "eintraege": [{ "name", "menge"? }] }` auf (Zeitlimit 5 s) und antwortet
+503 ohne Variable, 502 bei Fehler oder Zeitlimit der Gegenstelle. Dialog: Knopf „An Home Assistant
+senden“ nur bei gesetzter Variable, sendet dieselbe Auswahl wie „Kopieren“; Rückmeldung „Gesendet (n)“
+bzw. Fehlermeldung, „Kopieren“ bleibt benutzbar. Compose-Dateien reichen die Variable durch, das README
+beschreibt sie.
+
+**Noch offen:** die Automation auf der HA-Seite (inkl. Regel für doppelte Einträge) und das Deploy
+(Variable in die `.env` auf dem Zielrechner).

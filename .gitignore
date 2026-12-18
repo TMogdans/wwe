@@ -12,3 +12,6 @@ rezepte/bls.sqlite-wal
 # Zugangsdaten und persönliche Daten — dieses Repo ist öffentlich
 .credentials
 docs/ernaehrung/
+
+# Deploy-Konfiguration mit Webhook-URL
+.env

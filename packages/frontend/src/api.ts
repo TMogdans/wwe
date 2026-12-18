@@ -180,3 +180,24 @@ export async function generateShoppingList(
 	if (!res.ok) throw new Error("Failed to generate shopping list");
 	return res.json();
 }
+
+export async function fetchShoppingTargets(): Promise<{
+	homeAssistant: boolean;
+}> {
+	const res = await fetch("/api/einkaufsliste/ziele");
+	if (!res.ok) throw new Error("Failed to fetch shopping targets");
+	return res.json();
+}
+
+export async function sendShoppingList(
+	entries: Array<{ name: string; menge?: string }>,
+): Promise<number> {
+	const res = await fetch("/api/einkaufsliste/senden", {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ eintraege: entries }),
+	});
+	if (!res.ok) throw new Error("Failed to send shopping list");
+	const data = (await res.json()) as { gesendet: number };
+	return data.gesendet;
+}
