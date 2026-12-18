@@ -81,3 +81,18 @@ export function aggregateIngredients(
 		a.name.localeCompare(b.name, "de"),
 	);
 }
+
+export const MAX_SEND_ENTRIES = 200;
+export const MAX_SEND_TEXT_LENGTH = 200;
+
+export const sendShoppingListSchema = z.object({
+	eintraege: z
+		.array(
+			z.object({
+				name: z.string().trim().min(1).max(MAX_SEND_TEXT_LENGTH),
+				menge: z.string().max(MAX_SEND_TEXT_LENGTH).optional(),
+			}),
+		)
+		.min(1)
+		.max(MAX_SEND_ENTRIES),
+});

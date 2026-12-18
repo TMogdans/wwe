@@ -5,4 +5,6 @@ services:
       - "80:3000"
     volumes:
       - ./rezepte:/data/rezepte
+    environment:
+      - HA_EINKAUFSLISTE_WEBHOOK=${HA_EINKAUFSLISTE_WEBHOOK:-}
     restart: unless-stopped

@@ -67,6 +67,8 @@ services:
       - "80:3000"
     volumes:
       - ./rezepte:/data/rezepte
+    environment:
+      - HA_EINKAUFSLISTE_WEBHOOK=${HA_EINKAUFSLISTE_WEBHOOK:-}
     restart: unless-stopped
 ```
 
@@ -74,6 +76,16 @@ services:
 docker compose -f docker-compose.prod.yml pull
 docker compose -f docker-compose.prod.yml up -d
 ```
+
+### Einkaufsliste an Home Assistant senden (optional)
+
+Mit der Umgebungsvariable `HA_EINKAUFSLISTE_WEBHOOK` kann der Einkaufslisten-Dialog die
+ausgewählten Zutaten an einen Home-Assistant-Webhook schicken. Der Wert ist die vollständige URL
+des Webhooks (`<URL des Webhooks>`). Das Backend ruft sie auf; die URL gelangt nie ins Frontend.
+
+Die URL gehört nur in eine `.env`-Datei neben der Compose-Datei auf dem Deploy-Ziel (Compose liest
+sie von dort) und nie ins Repository. Ist die Variable leer oder nicht gesetzt, fehlt der Knopf
+„An Home Assistant senden“ im Dialog, und „Kopieren“ funktioniert wie bisher.
 
 ## Rezepte
 

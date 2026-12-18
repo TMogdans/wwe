@@ -1,6 +1,10 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { useEffect, useState } from "react";
-import type { AggregatedIngredient } from "../api.js";
+import { useEffect, useRef, useState } from "react";
+import {
+	type AggregatedIngredient,
+	fetchShoppingTargets,
+	sendShoppingList,
+} from "../api.js";
 import { formatShoppingList } from "../utils/shopping-list-text.js";
 
 interface ShoppingListDialogProps {
@@ -34,14 +38,40 @@ export function ShoppingListDialog({
 	// Names the user unticked because they are already at home (salt, oil).
 	const [unticked, setUnticked] = useState<Set<string>>(new Set());
 
-	// Every opening starts with all ingredients ticked.
+	const [homeAssistant, setHomeAssistant] = useState(false);
+	const [sendState, setSendState] = useState<
+		"idle" | "sending" | "sent" | "error"
+	>("idle");
+	const [sentCount, setSentCount] = useState(0);
+	// Bumped on every reset so a late response cannot touch a newer state.
+	const sendRun = useRef(0);
+
+	// Every opening starts with all ingredients ticked and nothing sent.
 	useEffect(() => {
-		if (open) setUnticked(new Set());
+		if (!open) return;
+		setUnticked(new Set());
+		sendRun.current += 1;
+		setSendState("idle");
+		let cancelled = false;
+		setHomeAssistant(false);
+		fetchShoppingTargets()
+			.then((targets) => {
+				if (!cancelled) setHomeAssistant(targets.homeAssistant === true);
+			})
+			.catch(() => {
+				// Without targets the dialog simply offers copying only.
+			});
+		return () => {
+			cancelled = true;
+		};
 	}, [open]);
 
 	const selected = items.filter((item) => !unticked.has(item.name));
 
 	function toggle(name: string) {
+		// A changed selection allows sending again.
+		sendRun.current += 1;
+		setSendState("idle");
 		setUnticked((prev) => {
 			const next = new Set(prev);
 			if (next.has(name)) next.delete(name);
@@ -55,6 +85,26 @@ export function ShoppingListDialog({
 		if (copyToClipboard(text)) {
 			setCopied(true);
 			setTimeout(() => setCopied(false), 2000);
+		}
+	}
+
+	async function handleSend() {
+		const run = ++sendRun.current;
+		setSendState("sending");
+		try {
+			const count = await sendShoppingList(
+				selected.map((item) =>
+					item.total
+						? { name: item.name, menge: item.total }
+						: { name: item.name },
+				),
+			);
+			if (run !== sendRun.current) return;
+			setSentCount(count);
+			setSendState("sent");
+		} catch {
+			if (run !== sendRun.current) return;
+			setSendState("error");
 		}
 	}
 
@@ -101,6 +151,11 @@ export function ShoppingListDialog({
 							</li>
 						))}
 					</ul>
+					{sendState === "error" && (
+						<p role="alert" className="dialog-error">
+							Senden fehlgeschlagen. Kopieren funktioniert weiter.
+						</p>
+					)}
 					<div className="dialog-actions">
 						<button
 							type="button"
@@ -112,6 +167,24 @@ export function ShoppingListDialog({
 								? "Kopiert!"
 								: `Kopieren (${selected.length} von ${items.length})`}
 						</button>
+						{homeAssistant && (
+							<button
+								type="button"
+								className="dialog-btn"
+								onClick={handleSend}
+								disabled={
+									selected.length === 0 ||
+									sendState === "sending" ||
+									sendState === "sent"
+								}
+							>
+								{sendState === "sending"
+									? "Sende …"
+									: sendState === "sent"
+										? `Gesendet (${sentCount})`
+										: "An Home Assistant senden"}
+							</button>
+						)}
 						<Dialog.Close asChild>
 							<button type="button" className="dialog-btn">
 								Schliessen
