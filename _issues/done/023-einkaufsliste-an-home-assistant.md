@@ -142,5 +142,16 @@ Bekannte Grenzen:
 - Per Sprache angelegte Einträge mit der Menge vorn („2 Liter Milch“) gelten als eigener Name;
   „Milch, 1 l“ aus der App steht dann daneben.
 
-**Noch offen:** das Deploy (Variable in die `.env` auf dem Zielrechner, Compose-Datei dort um die
-`environment`-Zeile ergänzen) und ein Klick im Browser gegen die echte Liste.
+### Deployt und geprüft (2026-12-18)
+
+Auf dem Zielrechner steht die Variable in einer `.env` neben der Compose-Datei, die Compose-Datei
+hat die `environment`-Zeile. Geprüft gegen die laufende App:
+
+- `GET /api/einkaufsliste/ziele` meldet `homeAssistant: true` (mit dem alten Image kam dort die
+  Startseite zurück).
+- Zwei Sendungen über `/api/einkaufsliste/senden`: drei neue Einträge, danach Menge angehängt,
+  Menge nachgetragen und ein Eintrag ohne Menge unverändert gelassen.
+- Ein Klick im Browser: ein Rezept angehakt, Dialog geöffnet, „An Home Assistant senden“ gedrückt,
+  Knopf zeigt „Gesendet (7)“, alle sieben Zutaten standen mit Menge auf der Liste.
+
+Die Testeinträge sind wieder gelöscht. Damit ist das Issue abgeschlossen.
