@@ -113,5 +113,34 @@ senden“ nur bei gesetzter Variable, sendet dieselbe Auswahl wie „Kopieren“
 bzw. Fehlermeldung, „Kopieren“ bleibt benutzbar. Compose-Dateien reichen die Variable durch, das README
 beschreibt sie.
 
-**Noch offen:** die Automation auf der HA-Seite (inkl. Regel für doppelte Einträge) und das Deploy
-(Variable in die `.env` auf dem Zielrechner).
+### HA-Seite von Punkt 4 erledigt (2026-12-18)
+
+Die Automation mit Webhook-Auslöser (nur lokales Netz, nur POST) läuft in Home Assistant und liegt
+im Home-Assistant-Projekt. Regel je Eintrag, verglichen wird der Name ohne Groß/Klein mit dem Teil
+eines offenen Listeneintrags vor dem ersten „, “:
+
+- steht nicht drauf → neuer Eintrag „Mehl, 1300 g“ bzw. „Salz“
+- steht drauf, App sendet keine Menge → nichts
+- steht ohne Menge drauf → wird zu „Mehl, 1300 g“
+- steht mit Menge drauf → Menge wird angehängt: „Mehl, 500 g + 1300 g“ (HA rechnet nicht)
+
+**Abweichung von der Beschreibung oben:** Dort bleibt ein bestehender Eintrag ohne Menge
+unverändert. Umgesetzt ist, dass er die Menge bekommt, weil sonst genau die Angabe verloren geht,
+die über die Packungsgröße entscheidet.
+
+Geprüft: Die ganze Kette lief einmal gegen das echte Home Assistant (Backend aus diesem Branch,
+Route `/senden`, Webhook, Liste): vier Einträge kamen in der erwarteten Form an. Ohne Variable 503,
+bei nicht erreichbarem Home Assistant 502.
+
+Bekannte Grenzen:
+
+- Home Assistant bestätigt den Empfang, nicht das Eintragen. Auch eine falsche Webhook-ID wird mit
+  Erfolg beantwortet; „Gesendet“ heißt also „angenommen“. Nach dem ersten Deploy einmal in der
+  Liste nachsehen.
+- Zweimal dieselbe Liste senden hängt die Mengen zweimal an. Der Knopf sperrt nach dem Senden, bis
+  die Auswahl geändert oder der Dialog neu geöffnet wird.
+- Per Sprache angelegte Einträge mit der Menge vorn („2 Liter Milch“) gelten als eigener Name;
+  „Milch, 1 l“ aus der App steht dann daneben.
+
+**Noch offen:** das Deploy (Variable in die `.env` auf dem Zielrechner, Compose-Datei dort um die
+`environment`-Zeile ergänzen) und ein Klick im Browser gegen die echte Liste.
